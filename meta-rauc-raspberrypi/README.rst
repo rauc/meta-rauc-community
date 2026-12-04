@@ -5,14 +5,15 @@ Please see the corresponding sections below for details.
 Dependencies
 ============
 
-* URI: git://git.openembedded.org/openembedded-core
+* URI: https://git.openembedded.org/bitbake (branch: 2.18)
+* URI: https://git.openembedded.org/openembedded-core
+* URI: https://git.yoctoproject.org/meta-yocto (meta-poky)
+* URI: https://git.openembedded.org/meta-openembedded
+  (meta-oe, meta-python, meta-networking, meta-filesystems)
 * URI: https://github.com/rauc/meta-rauc
 * URI: https://github.com/agherzan/meta-raspberrypi
 
-If you want to build for Raspberry Pi 5 you will also need meta-lts-mixins:
-
-* URI: git://git.yoctoproject.org/meta-lts-mixins
-* branch: scarthgap/u-boot
+Unless stated otherwise, use the ``wrynose`` branch of each layer.
 
 Patches
 =======
@@ -33,62 +34,83 @@ a much different RAUC/bootloader/system configuration.
 Also note that this layer is for demo purpose only and does not care about
 migratability between different layer revision.
 
-I. Adding the meta-rauc-raspberrypi layer to your build
-=======================================================
+I. Quick Start With bitbake-setup
+=================================
 
-Run 'bitbake-layers add-layer meta-rauc-raspberrypi'
+The easiest way to build the demo for Raspberry Pi 5 is bitbake-setup. The
+configuration in ``bitbake-setup/rauc-raspberrypi.conf.json`` fetches
+all required layers and creates a ready-to-use build directory::
 
-II. Build The Demo System
-=========================
+   $ mkdir rauc-rpi
+   $ cd rauc-rpi
+   $ git clone -b 2.18 https://git.openembedded.org/bitbake
+   $ ./bitbake/bin/bitbake-setup init --non-interactive \
+       https://raw.githubusercontent.com/rauc/meta-rauc-community/wrynose/meta-rauc-raspberrypi/bitbake-setup/rauc-raspberrypi.conf.json \
+       rauc-raspberrypi5
+   $ . bitbake-builds/rauc-raspberrypi5/build/init-build-env
+   $ bitbake core-image-base update-bundle
 
-::
+The build is configured with the following configuration fragments:
+
+* ``machine/raspberrypi5``: sets ``MACHINE``
+* ``distro/poky``: the Yocto Project reference distro
+* ``meta-rauc-raspberrypi/rauc-demo``: the RAUC demo settings, including systemd
+  (see ``conf/fragments/rauc-demo.conf``)
+* ``core/yocto/root-login-with-empty-password``: allows root login without
+  a password on the serial console and over ssh, for development only. Turn it
+  off with ``bitbake-config-build disable-fragment
+  core/yocto/root-login-with-empty-password``
+
+The ``local.conf`` comes from the ``conf/templates/demo`` template of this
+layer. It stops the build when disk space is low and sets
+``LICENSE_FLAGS_ACCEPTED = "synaptics-killswitch commercial"``.
+``synaptics-killswitch`` is required by the Raspberry Pi Wi-Fi/Bluetooth
+firmware (see ``docs/ipcompliance.md`` in meta-raspberrypi) and
+``commercial`` allows recipes with commercial license flags. Edit this line in
+``conf/local.conf`` if you do not accept these licenses.
+
+To build for another Raspberry Pi, switch the machine fragment, e.g.::
+
+   $ bitbake-config-build enable-fragment machine/raspberrypi4-64
+
+To update the layers later, run ``bitbake-setup update``.
+
+II. Manual Setup
+================
+
+Alternatively, clone the dependencies listed above and add the layers::
 
    $ source oe-init-build-env
+   $ bitbake-layers add-layer ../meta-openembedded/meta-oe \
+       ../meta-openembedded/meta-python ../meta-openembedded/meta-networking \
+       ../meta-openembedded/meta-filesystems ../meta-raspberrypi ../meta-rauc \
+       ../meta-rauc-community/meta-rauc-raspberrypi
 
-Add configuration required for meta-raspberrypi to your local.conf::
+Set the ``MACHINE``, the distro and the demo settings of this layer with
+configuration fragments::
 
-   # Generic raspberrypi settings
-   ENABLE_UART = "1"
-   RPI_USE_U_BOOT = "1"
+   $ bitbake-config-build enable-fragment machine/raspberrypi5 \
+       distro/poky meta-rauc-raspberrypi/rauc-demo
 
-Set the ``MACHINE`` to the model you intend to build for. E.g.::
+Accept the licenses of the Wi-Fi/Bluetooth firmware and of commercial
+recipes in ``conf/local.conf``::
 
-   MACHINE = "raspberrypi4"
+   LICENSE_FLAGS_ACCEPTED = "synaptics-killswitch commercial"
 
-or::
+Build the image and the update bundle::
 
-   MACHINE = "raspberrypi3"
-
-Add configuration required for meta-rauc-raspberrypi to your local.conf::
-
-   # Settings for meta-rauc-raspberry-pi
-   IMAGE_INSTALL:append = " rauc"
-   IMAGE_FSTYPES:append = " ext4"
-   WKS_FILE = "sdimage-dual-raspberrypi.wks.in"
-
-Make sure either your distro (recommended) or your local.conf have ``rauc``
-``DISTRO_FEATURE`` enabled::
-
-   DISTRO_FEATURES:append = " rauc"
-
-It is also recommended, but not strictly necessary, to enable 'systemd'::
-
-   INIT_MANAGER = "systemd"
-
-Build the minimal system image::
-
-   $ bitbake core-image-minimal
+   $ bitbake core-image-base update-bundle
 
 III. Flash & Run The Demo System
 ================================
 
 You can either flash using bmaptool (recommended)::
 
-  $ bmaptool copy /path/to/core-image-minimal-raspberrypi3.wic.bz2 /dev/sdX
+  $ bmaptool copy /path/to/core-image-base-raspberrypi5.rootfs.wic.bz2 /dev/sdX
 
 or bzcat::
 
-  $ bzcat /path/to/core-image-minimal-raspberrypi3.wic.bz2 | dd of=/dev/sdb
+  $ bzcat /path/to/core-image-base-raspberrypi5.rootfs.wic.bz2 | dd of=/dev/sdb
 
 Then power-on the board and log in.
 To see that RAUC is configured correctly and can interact with the bootloader,

@@ -1,0 +1,14 @@
+
+### Shell environment set up for builds. ###
+
+Build the RAUC demo image and the update bundle with:
+
+    bitbake core-image-base update-bundle
+
+The results are in tmp/deploy/images/${MACHINE}/:
+ - core-image-base-<machine>.rootfs.wic.bz2: flash to an SD card with bmaptool
+ - update-bundle-<machine>.raucb: install on the target with 'rauc install'
+
+Other commonly useful commands are:
+ - 'bitbake-config-build list-fragments' shows the enabled configuration fragments
+ - 'bitbake-layers' handles common layer tasks

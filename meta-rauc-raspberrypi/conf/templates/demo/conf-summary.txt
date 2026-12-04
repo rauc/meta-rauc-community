@@ -1,0 +1,1 @@
+RAUC A/B update demo for Raspberry Pi (meta-rauc-raspberrypi)

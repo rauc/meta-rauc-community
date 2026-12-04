@@ -1,0 +1,75 @@
+{
+    "description": "RAUC demo for Raspberry Pi 5 (meta-rauc-raspberrypi) with core-image-base and update-bundle, release 6.0 'wrynose'",
+    "sources": {
+        "bitbake": {
+            "git-remote": {
+                "uri": "https://git.openembedded.org/bitbake",
+                "branch": "2.18",
+                "rev": "2.18"
+            }
+        },
+        "openembedded-core": {
+            "git-remote": {
+                "uri": "https://git.openembedded.org/openembedded-core",
+                "branch": "wrynose",
+                "rev": "wrynose"
+            }
+        },
+        "meta-yocto": {
+            "git-remote": {
+                "uri": "https://git.yoctoproject.org/meta-yocto",
+                "branch": "wrynose",
+                "rev": "wrynose"
+            }
+        },
+        "meta-openembedded": {
+            "git-remote": {
+                "uri": "https://git.openembedded.org/meta-openembedded",
+                "branch": "wrynose",
+                "rev": "wrynose"
+            }
+        },
+        "meta-raspberrypi": {
+            "git-remote": {
+                "uri": "https://github.com/agherzan/meta-raspberrypi",
+                "branch": "wrynose",
+                "rev": "wrynose"
+            }
+        },
+        "meta-rauc": {
+            "git-remote": {
+                "uri": "https://github.com/rauc/meta-rauc",
+                "branch": "wrynose",
+                "rev": "wrynose"
+            }
+        },
+        "meta-rauc-community": {
+            "git-remote": {
+                "uri": "https://github.com/rauc/meta-rauc-community",
+                "branch": "wrynose",
+                "rev": "wrynose"
+            }
+        }
+    },
+    "bitbake-setup": {
+        "configurations": [
+            {
+                "oe-template": "rauc-raspberrypi-demo",
+                "oe-fragments": [
+                    "core/yocto/root-login-with-empty-password",
+                    "machine/raspberrypi5",
+                    "distro/poky",
+                    "meta-rauc-raspberrypi/rauc-demo"
+                ],
+                "setup-dir-name": "rauc-raspberrypi5",
+                "configurations": [
+                    {
+                        "name": "rauc-raspberrypi5",
+                        "description": "RAUC demo for Raspberry Pi 5"
+                    }
+                ]
+            }
+        ]
+    },
+    "version": "1.0"
+}

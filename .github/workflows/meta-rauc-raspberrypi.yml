@@ -66,6 +66,7 @@ jobs:
           echo 'IMAGE_INSTALL:append = " rauc"' >> conf/local.conf
           echo 'IMAGE_FSTYPES = "ext4 wic.zst"' >> conf/local.conf
           echo 'WKS_FILE = "sdimage-dual-raspberrypi.wks.in"' >> conf/local.conf
+          echo 'LICENSE_FLAGS_ACCEPTED = "synaptics-killswitch commercial"' >> conf/local.conf
       - name: Show configuration files
         run: |
           cd build/conf
@@ -78,10 +79,10 @@ jobs:
         run: |
           source openembedded-core/oe-init-build-env build
           bitbake rauc rauc-native
-      - name: Build core-image-minimal
+      - name: Build core-image-base
         run: |
           source openembedded-core/oe-init-build-env build
-          bitbake core-image-minimal
+          bitbake core-image-base
       - name: Build RAUC Bundle
         run: |
           source openembedded-core/oe-init-build-env build
@@ -105,8 +106,8 @@ jobs:
         uses: jluebbe/forrest-upload-artifact@summary
         with:
           path: |
-            build/tmp/deploy/images/raspberrypi4/core-image-minimal-raspberrypi4.rootfs.manifest
-            build/tmp/deploy/images/raspberrypi4/core-image-minimal-raspberrypi4.rootfs.spdx.json
-            build/tmp/deploy/images/raspberrypi4/core-image-minimal-raspberrypi4.rootfs.testdata.json
-            build/tmp/deploy/images/raspberrypi4/core-image-minimal-raspberrypi4.rootfs.wic.zst
+            build/tmp/deploy/images/raspberrypi4/core-image-base-raspberrypi4.rootfs.manifest
+            build/tmp/deploy/images/raspberrypi4/core-image-base-raspberrypi4.rootfs.spdx.json
+            build/tmp/deploy/images/raspberrypi4/core-image-base-raspberrypi4.rootfs.testdata.json
+            build/tmp/deploy/images/raspberrypi4/core-image-base-raspberrypi4.rootfs.wic.zst
             build/tmp/deploy/images/raspberrypi4/update-bundle-raspberrypi4.raucb

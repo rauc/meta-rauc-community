@@ -130,3 +130,29 @@ Copy the generated bundle to the target system via nc, scp or an attached USB st
 On the target, you can then install the bundle::
 
   # rauc install /path/to/bundle.raucb
+
+V. Over-the-Air Updates With GooseBit
+=====================================
+
+``core-image-base`` includes ``rauc-hawkbit-updater``, which polls a
+`GooseBit <https://github.com/UpstreamDataInc/goosebit>`_ server through the
+hawkBit DDI API and installs bundles with RAUC HTTP streaming. The updater
+only ships a systemd unit, so it requires ``INIT_MANAGER = "systemd"`` (see
+section II).
+
+Start a GooseBit server (it listens on port 60053 by default) and point the
+image at it in ``local.conf``::
+
+  HAWKBIT_SERVER = "192.168.1.10:60053"
+
+The device registers as ``${MACHINE}`` and reports ``hw_boardname =
+${MACHINE}``, which GooseBit matches against the bundle's ``compatible``.
+``HAWKBIT_TARGET_NAME`` overrides the device name.
+
+To roll out an update, increase ``RAUC_BUNDLE_VERSION`` (SemVer, e.g.
+``1.0.1``), run ``bitbake update-bundle``, upload
+``update-bundle-${MACHINE}.raucb`` to GooseBit and assign it to the device.
+The updater reboots right after installation (``post_update_reboot``); check
+the active slot with::
+
+  # rauc status

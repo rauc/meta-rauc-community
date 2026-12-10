@@ -36,14 +36,14 @@ I. Quick Start With bitbake-setup
 =================================
 
 The easiest way to build the demo for Raspberry Pi 5 is bitbake-setup. The
-configuration in ``bitbake-setup/rauc-raspberrypi-master.conf.json`` fetches
+configuration in ``bitbake-setup/rauc-raspberrypi.conf.json`` fetches
 all required layers and creates a ready-to-use build directory::
 
    $ mkdir rauc-rpi
    $ cd rauc-rpi
    $ git clone https://git.openembedded.org/bitbake
    $ ./bitbake/bin/bitbake-setup init --non-interactive \
-       https://raw.githubusercontent.com/rauc/meta-rauc-community/master/meta-rauc-raspberrypi/bitbake-setup/rauc-raspberrypi-master.conf.json \
+       https://raw.githubusercontent.com/rauc/meta-rauc-community/master/meta-rauc-raspberrypi/bitbake-setup/rauc-raspberrypi.conf.json \
        rauc-raspberrypi5
    $ . bitbake-builds/rauc-raspberrypi5/build/init-build-env
    $ bitbake core-image-base update-bundle
